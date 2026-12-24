@@ -1,0 +1,11 @@
+# Local scan outputs and temporary files
+*.zip
+*.usdz
+*.ipa
+*.xcodeproj/
+build/
+dist/
+received_scans/
+__pycache__/
+*.pyc
+.DS_Store

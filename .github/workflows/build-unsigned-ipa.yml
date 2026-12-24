@@ -1,0 +1,59 @@
+name: Build Unsigned IPA
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  build-unsigned-ipa:
+    runs-on: macos-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen via Homebrew
+        run: brew install xcodegen
+
+      - name: Inspect Xcode version
+        run: xcodebuild -version
+
+      - name: Generate Xcode project
+        working-directory: ios-app
+        run: xcodegen generate
+
+      - name: Build unsigned Release app for iOS device
+        working-directory: ios-app
+        run: |
+          xcodebuild clean build \
+            -project RoomScanBridge.xcodeproj \
+            -scheme RoomScanBridge \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH="ios-app/build/Build/Products/Release-iphoneos/RoomScanBridge.app"
+          test -d "$APP_PATH"
+          rm -rf dist RoomScanBridge-unsigned.ipa
+          mkdir -p dist/Payload
+          cp -R "$APP_PATH" dist/Payload/
+          (cd dist && zip -r ../RoomScanBridge-unsigned.ipa Payload)
+          ls -lh RoomScanBridge-unsigned.ipa
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RoomScanBridge-unsigned-ipa
+          path: RoomScanBridge-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
