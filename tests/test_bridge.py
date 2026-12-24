@@ -164,7 +164,8 @@ class TestTrackAStaticGuardrails(unittest.TestCase):
 
         ci = (ROOT / ".github" / "workflows" / "build-unsigned-ipa.yml").read_text(encoding="utf-8")
         for required in (
-            "macos-latest",
+            "runs-on: ${{ inputs.runner || 'macos-15' }}",
+            "cancel-in-progress: true",
             "brew install xcodegen",
             "-sdk iphoneos",
             "CODE_SIGNING_ALLOWED=NO",

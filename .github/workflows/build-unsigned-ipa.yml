@@ -6,10 +6,25 @@ on:
   pull_request:
     branches: ["main"]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "GitHub-hosted macOS runner image"
+        required: true
+        default: "macos-15"
+        type: choice
+        options:
+          - macos-15
+          - macos-15-intel
+          - macos-26-intel
+          - macos-26
+
+concurrency:
+  group: build-unsigned-ipa-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-unsigned-ipa:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 25
 
     steps:
