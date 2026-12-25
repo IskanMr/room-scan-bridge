@@ -20,8 +20,6 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: Sources
-    dependencies:
-      - sdk: libz.tbd
     settings:
       base:
         PRODUCT_NAME: RoomScanBridge
@@ -32,7 +30,7 @@ targets:
         ENABLE_USER_SCRIPT_SANDBOXING: "YES"
         ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: "NO"
     info:
-      path: Sources/Info.plist
+      path: Info.plist
       properties:
         CFBundleDisplayName: RoomScanBridge
         CFBundleShortVersionString: "1.0.0"

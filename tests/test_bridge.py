@@ -156,7 +156,6 @@ class TestTrackAStaticGuardrails(unittest.TestCase):
             "NSLocalNetworkUsageDescription",
             "NSAppTransportSecurity",
             "NSAllowsLocalNetworking: true",
-            "libz.tbd",
             "CODE_SIGNING_ALLOWED: \"NO\"",
         ):
             self.assertIn(required, proj)
@@ -164,7 +163,7 @@ class TestTrackAStaticGuardrails(unittest.TestCase):
 
         ci = (ROOT / ".github" / "workflows" / "build-unsigned-ipa.yml").read_text(encoding="utf-8")
         for required in (
-            "runs-on: ${{ inputs.runner || 'macos-15' }}",
+            "runs-on: ${{ inputs.runner || 'macos-15-intel' }}",
             "cancel-in-progress: true",
             "brew install xcodegen",
             "-sdk iphoneos",

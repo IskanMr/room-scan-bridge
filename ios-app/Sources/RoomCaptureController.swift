@@ -67,7 +67,7 @@ final class RoomCaptureController: NSObject, ObservableObject, RoomCaptureViewDe
         wipeTempFiles()
         cornerJPEGs.removeAll()
         cornerPhotoCount = 0
-        let config = RoomCaptureSession.Configuration()
+        var config = RoomCaptureSession.Configuration()
         config.isCoachingEnabled = true
         captureView.captureSession.run(configuration: config)
         phase = .scanning

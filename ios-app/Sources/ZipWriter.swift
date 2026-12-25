@@ -1,5 +1,4 @@
 import Foundation
-import zlib
 
 enum ZipWriterError: Error, LocalizedError {
     case invalidEntryName(String)
@@ -15,7 +14,7 @@ enum ZipWriterError: Error, LocalizedError {
     }
 }
 
-/// Pure-Swift STORE-mode PKZIP writer using system zlib CRC32 (zero third-party deps).
+/// Pure-Swift STORE-mode PKZIP writer with IEEE 802.3 CRC-32 (zero third-party or C-module deps).
 enum ZipWriter {
     struct Entry {
         let name: String
@@ -108,14 +107,21 @@ enum ZipWriter {
         }
     }
 
-    private static func computeCRC32(_ data: Data) -> UInt32 {
-        let crc = data.withUnsafeBytes { rawBuffer -> uLong in
-            guard let baseAddress = rawBuffer.bindMemory(to: Bytef.self).baseAddress else {
-                return zlib.crc32(0, nil, 0)
-            }
-            return zlib.crc32(0, baseAddress, uInt(rawBuffer.count))
+    private static let crc32Table: [UInt32] = (0..<256).map { i -> UInt32 in
+        var c = UInt32(i)
+        for _ in 0..<8 {
+            c = (c & 1) != 0 ? (0xEDB88320 ^ (c >> 1)) : (c >> 1)
         }
-        return UInt32(crc & 0xffffffff)
+        return c
+    }
+
+    private static func computeCRC32(_ data: Data) -> UInt32 {
+        var crc: UInt32 = 0xFFFFFFFF
+        for byte in data {
+            let idx = Int((crc ^ UInt32(byte)) & 0xFF)
+            crc = crc32Table[idx] ^ (crc >> 8)
+        }
+        return crc ^ 0xFFFFFFFF
     }
 }
 
