@@ -31,8 +31,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install XcodeGen via Homebrew
-        run: brew install xcodegen
+      - name: Install XcodeGen 2.49.1 (pinned release, SHA-256 verified)
+        run: |
+          curl -fsSL -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  xcodegen.zip" | shasum -a 256 -c -
+          unzip -q xcodegen.zip -d xcodegen_dist
+          echo "$PWD/xcodegen_dist/xcodegen/bin" >> "$GITHUB_PATH"
+          ./xcodegen_dist/xcodegen/bin/xcodegen --version
 
       - name: Inspect Xcode version
         run: xcodebuild -version

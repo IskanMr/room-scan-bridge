@@ -165,7 +165,8 @@ class TestTrackAStaticGuardrails(unittest.TestCase):
         for required in (
             "runs-on: ${{ inputs.runner || 'macos-15-intel' }}",
             "cancel-in-progress: true",
-            "brew install xcodegen",
+            "xcodegen.zip",
+            "shasum -a 256 -c",
             "-sdk iphoneos",
             "CODE_SIGNING_ALLOWED=NO",
             "CODE_SIGNING_REQUIRED=NO",
